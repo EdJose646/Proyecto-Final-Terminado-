@@ -26,6 +26,7 @@ public class LibroDAO {
             ResultSet rs = ps.executeQuery()){
             while(rs.next()){
                 list.add(new Libro(rs.getInt("id"), rs.getString("titulo"), rs.getInt("autor_id"), rs.getInt("categoria_id"), rs.getInt("anio"), rs.getInt("stock")));
+
             }
         } catch(Exception e){ e.printStackTrace(); }
         return list;
@@ -51,4 +52,59 @@ public class LibroDAO {
             return ps.executeUpdate()>0;
         } catch(Exception e){ e.printStackTrace(); return false;}
     }
+    public boolean marcarFavorito(int idLibro) {
+    String sql = "UPDATE libros SET favorito = 1 WHERE id = ?";
+    try (Connection con = DBConnection.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setInt(1, idLibro);
+        return ps.executeUpdate() > 0;
+
+    } catch (SQLException e) {
+        System.out.println("Error al marcar favorito: " + e.getMessage());
+        return false;
+    }
+}
+
+    public boolean quitarFavorito(int idLibro) {
+    String sql = "UPDATE libros SET favorito = 0 WHERE id = ?";
+    try (Connection con = DBConnection.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setInt(1, idLibro);
+        return ps.executeUpdate() > 0;
+
+    } catch (SQLException e) {
+        System.out.println("Error al quitar favorito: " + e.getMessage());
+        return false;
+    }
+}
+public List<Libro> findAllFavoritos() {
+    List<Libro> lista = new ArrayList<>();
+    String sql = "SELECT * FROM libros WHERE favorito = 1";
+
+    try (Connection con = DBConnection.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        while (rs.next()) {
+            Libro libro = new Libro();
+            libro.setId(rs.getInt("id"));
+            libro.setTitulo(rs.getString("titulo"));
+            libro.setAutorId(rs.getInt("autor_id"));
+            libro.setCategoriaId(rs.getInt("categoria_id"));
+            libro.setAnio(rs.getInt("anio"));
+            libro.setStock(rs.getInt("stock"));
+            libro.setFavorito(true);
+
+            lista.add(libro);
+        }
+
+    } catch (SQLException e) {
+        System.out.println("Error listando favoritos: " + e.getMessage());
+    }
+
+    return lista;
+}
+
 }
